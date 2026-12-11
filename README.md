@@ -34,14 +34,25 @@ Cada etapa está registrada en un commit independiente; los commits siguientes c
 2. **OCP — `21c7b42`**: las tarifas y los medios de pago se implementaron como estrategias que se pueden extender.
 3. **LSP — `58b70da`**: los vehículos exponen un identificador válido según su tipo y los clientes con mensualidad respetan el contrato de `Cliente`.
 4. **ISP — `8b41980`**: los roles reciben interfaces pequeñas según sus operaciones; ya no implementan métodos vacíos o que deban rechazar.
-5. **DIP — etapa final**: `ParqueaderoService` depende de abstracciones para repositorio, notificaciones, caja, reportes y tiquetes. `Main` configura las implementaciones concretas y las estrategias.
+5. **DIP — `8ebba9d`**: `ParqueaderoService` depende de abstracciones para repositorio, notificaciones, caja, reportes y tiquetes. `Main` configura las implementaciones concretas y las estrategias.
+6. **OCP (revisión) — `refactor: acumular caja y reporte por medio de pago y tipo`**: al preparar la Parte 3 se detectó que `CajaParqueadero` (`switch` por medio de pago y tres campos fijos) y `ReporteParqueadero` (`if/else` por tipo y tres líneas fijas) obligaban a modificarse con cada medio o tipo nuevo. Ahora la caja recibe los medios configurados y acumula en un mapa, y el reporte cuenta por los tipos de las tarifas configuradas. La salida se mantuvo idéntica.
+
+## Parte 3. Extensión
+
+Los dos cambios solicitados se incorporaron solo con clases nuevas y la configuración de `Main`, sin agregar condicionales sobre el tipo de vehículo ni el medio de pago:
+
+- **Camioneta:** `modelo/Camioneta` (se identifica por placa) y `servicio/TarifaCamioneta` ($5.000 por hora o fracción, 1 cupo). Aparece en el reporte mensual en la línea `Camionetas:`.
+- **Daviplata:** `servicio/PagoDaviplata` (sin recargo, referencia `DAVIPLATA-` con consecutivo desde 2001). Aparece en el cierre de caja en la línea `Daviplata:`.
+- **Escenario:** después de las salidas y antes del cierre de caja, la camioneta `JKL321` de Jorge Perez entra a las 13:00 y sale a las 15:30 pagando con Daviplata. Su tiquete muestra $15.000 y `DAVIPLATA-2001`, el cierre de caja muestra `Daviplata: $15.000` y un total de $30.654, y el reporte muestra `Camionetas: 1` e ingresos por $30.654.
+
+`TarifaCamioneta` reutiliza el descuento de estudiante de las demás tarifas por coherencia; el enunciado no lo menciona para camionetas.
 
 ## Reglas de la demostración
 
-- Capacidad: 2 carros, 3 motos y 5 bicicletas.
-- Tarifa por hora iniciada: carro $4.000, moto $2.000, bicicleta $500.
+- Capacidad: 2 carros, 3 motos, 5 bicicletas y 1 camioneta.
+- Tarifa por hora iniciada: carro $4.000, moto $2.000, bicicleta $500, camioneta $5.000.
 - Los estudiantes reciben 10% de descuento y a clientes con mensualidad no se les cobra por evento.
-- Tarjeta aplica un recargo de 3%; Nequi genera una referencia consecutiva.
+- Tarjeta aplica un recargo de 3%; Nequi genera una referencia consecutiva desde 1001; Daviplata no tiene recargo y genera una referencia `DAVIPLATA-` desde 2001.
 - El cierre de caja presenta los acumulados y los reinicia. El reporte cuenta los registros finalizados e informa sus ingresos.
 
 Las salidas, reglas y canales de notificación están simulados en memoria y por consola; no hay persistencia ni envío real de correo.

@@ -95,18 +95,43 @@ Pago:     EFECTIVO
 
 No se encontro el vehiculo ZZZ000
 
+==============================
+     PARQUEADERO EL PARQUE
+      TIQUETE DE ENTRADA
+==============================
+Vehiculo: CAMIONETA JKL321
+Cliente:  Jorge Perez
+Entrada:  13:00
+==============================
+
+==============================
+     PARQUEADERO EL PARQUE
+      TIQUETE DE SALIDA
+==============================
+Vehiculo: CAMIONETA JKL321
+Cliente:  Jorge Perez
+Entrada:  13:00
+Salida:   15:30
+Tiempo:   3 h
+Valor:    $15.000
+Pago:     DAVIPLATA
+Ref.:     DAVIPLATA-2001
+==============================
+
 ======= CIERRE DE CAJA =======
 Efectivo: $12.000
 Tarjeta:  $1.854
 Nequi:    $1.800
-Total:    $15.654
+Daviplata: $15.000
+Total:    $30.654
 ==============================
 
 ====== REPORTE MENSUAL =======
 Carros:     2
 Motos:      1
 Bicicletas: 1
-Ingresos:   $15.654
+Camionetas: 1
+Ingresos:   $30.654
 ==============================
 
 [CORREO] Para: ana@correo.com | Asunto: Promocion
