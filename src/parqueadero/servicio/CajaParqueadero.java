@@ -1,31 +1,40 @@
 package parqueadero.servicio;
 
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 
-/** Administra los acumulados de caja y su cierre. */
+/** Administra los acumulados de caja por medio de pago y su cierre. */
 public class CajaParqueadero implements GestionCaja {
-    private double efectivo;
-    private double tarjeta;
-    private double nequi;
+    private final Map<String, Double> acumulados = new LinkedHashMap<>();
+
+    public CajaParqueadero(Collection<MedioPago> medios) {
+        for (MedioPago medio : medios)
+            acumulados.put(medio.nombre(), 0.0);
+    }
 
     public void registrarPago(String medio, double valor) {
-        switch (medio) {
-            case "EFECTIVO": efectivo += valor; break;
-            case "TARJETA": tarjeta += valor; break;
-            case "NEQUI": nequi += valor; break;
-            default: throw new IllegalArgumentException("Medio de pago no valido: " + medio);
-        }
+        if (!acumulados.containsKey(medio))
+            throw new IllegalArgumentException("Medio de pago no valido: " + medio);
+        acumulados.merge(medio, valor, Double::sum);
     }
 
     public void cerrar() {
-        double total = efectivo + tarjeta + nequi;
+        double total = 0;
         System.out.println("======= CIERRE DE CAJA =======");
-        System.out.println("Efectivo: " + dinero(efectivo));
-        System.out.println("Tarjeta:  " + dinero(tarjeta));
-        System.out.println("Nequi:    " + dinero(nequi));
-        System.out.println("Total:    " + dinero(total));
+        for (Map.Entry<String, Double> acumulado : acumulados.entrySet()) {
+            System.out.println(etiqueta(acumulado.getKey()) + dinero(acumulado.getValue()));
+            total += acumulado.getValue();
+            acumulado.setValue(0.0);
+        }
+        System.out.println(etiqueta("TOTAL") + dinero(total));
         System.out.println("==============================\n");
-        efectivo = tarjeta = nequi = 0;
+    }
+
+    private static String etiqueta(String nombre) {
+        String texto = nombre.charAt(0) + nombre.substring(1).toLowerCase(Locale.ROOT) + ":";
+        return String.format("%-9s", texto) + " ";
     }
 
     static String dinero(double valor) {

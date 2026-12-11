@@ -26,15 +26,19 @@ import parqueadero.servicio.TarifaMoto;
 import parqueadero.servicio.TarifaVehiculo;
 
 import java.util.Arrays;
+import java.util.List;
 
 public class Main {
 
     public static void main(String[] args) {
+        List<TarifaVehiculo> tarifas = Arrays.<TarifaVehiculo>asList(
+                new TarifaCarro(), new TarifaMoto(), new TarifaBicicleta());
+        List<MedioPago> medios = Arrays.<MedioPago>asList(
+                new PagoEfectivo(), new PagoTarjeta(), new PagoNequi());
+
         ParqueaderoService servicio = new ParqueaderoService(
-                new RepositorioMemoria(), new NotificadorCorreo(), new CajaParqueadero(),
-                new ReporteParqueadero(), new ImpresoraTickets(),
-                Arrays.<TarifaVehiculo>asList(new TarifaCarro(), new TarifaMoto(), new TarifaBicicleta()),
-                Arrays.<MedioPago>asList(new PagoEfectivo(), new PagoTarjeta(), new PagoNequi()));
+                new RepositorioMemoria(), new NotificadorCorreo(), new CajaParqueadero(medios),
+                new ReporteParqueadero(tarifas), new ImpresoraTickets(), tarifas, medios);
         Taquillero taquillero = new Taquillero(servicio);
         Administrador administrador = new Administrador(servicio);
 
