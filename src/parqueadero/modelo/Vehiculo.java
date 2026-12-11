@@ -1,6 +1,6 @@
 package parqueadero.modelo;
 
-public class Vehiculo {
+public abstract class Vehiculo {
 
     protected String placa;
     protected String tipo;
@@ -17,4 +17,6 @@ public class Vehiculo {
     public String getTipo() {
         return tipo;
     }
+
+    public abstract String getIdentificador();
 }

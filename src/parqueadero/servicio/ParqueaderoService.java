@@ -6,9 +6,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-import parqueadero.modelo.Bicicleta;
 import parqueadero.modelo.Cliente;
-import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Registro;
 import parqueadero.modelo.Vehiculo;
 import parqueadero.notificacion.NotificadorCorreo;
@@ -33,12 +31,7 @@ public class ParqueaderoService {
     }
 
     public void registrarEntrada(Vehiculo vehiculo, Cliente cliente, LocalDateTime hora) {
-        String identificador;
-        if (vehiculo instanceof Bicicleta) {
-            identificador = ((Bicicleta) vehiculo).getCodigoFicha();
-        } else {
-            identificador = vehiculo.getPlaca();
-        }
+        String identificador = vehiculo.getIdentificador();
 
         TarifaVehiculo tarifa = tarifas.get(vehiculo.getTipo());
         if (tarifa == null) {
@@ -78,11 +71,8 @@ public class ParqueaderoService {
         }
 
         TarifaVehiculo tarifa = tarifas.get(registro.tipo);
-        double valor = tarifa.calcular(horas, registro.cliente);
+        double valor = registro.cliente.isMensualidad() ? 0 : tarifa.calcular(horas, registro.cliente);
 
-        if (registro.cliente instanceof ClienteMensualidad) {
-            valor = 0;
-        }
 
         MedioPago estrategiaPago = mediosPago.get(medioPago);
         if (estrategiaPago == null) {
@@ -94,9 +84,7 @@ public class ParqueaderoService {
         valor = pago.valor;
         String referencia = pago.referencia;
 
-        if (!(registro.cliente instanceof ClienteMensualidad)) {
-            registro.cliente.pagar(valor);
-        }
+        registro.cliente.pagar(valor);
 
         registro.horaSalida = hora;
         registro.valor = valor;
@@ -104,7 +92,7 @@ public class ParqueaderoService {
         registro.activo = false;
 
         impresora.salida(registro, hora.toLocalTime().toString(), horas,
-                registro.cliente instanceof ClienteMensualidad, referencia);
+                registro.cliente.isMensualidad(), referencia);
 
         if (registro.cliente.getCorreo() != null) {
             notificador.enviar(registro.cliente.getCorreo(), "Salida registrada",

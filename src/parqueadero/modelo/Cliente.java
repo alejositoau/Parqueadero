@@ -29,6 +29,8 @@ public class Cliente {
         return estudiante;
     }
 
+    public boolean isMensualidad() { return false; }
+
     public double getTotalPagado() {
         return totalPagado;
     }
