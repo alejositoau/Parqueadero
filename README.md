@@ -14,6 +14,18 @@ java -cp out parqueadero.app.Main
 
 La ejecución de `parqueadero.app.Main` reproduce el flujo de demostración. Su salida esperada está en [salida-esperada.txt](salida-esperada.txt).
 
+## Parte 1. Análisis del código base
+
+Violaciones identificadas en el código base (commit `28c08d3`), antes de refactorizar:
+
+| Principio | Clase y método | Problema identificado | Cambio futuro que se vuelve difícil |
+|---|---|---|---|
+| **SRP** | `ParqueaderoService` (todos sus métodos) | Una sola clase registra entradas y salidas, calcula tarifas, cobra, lleva los acumulados de caja, imprime tiquetes, arma el reporte y envía correos. | Cambiar el formato del tiquete o del cierre de caja obliga a editar la clase que también calcula tarifas y cobra, con riesgo de dañar lo que ya funcionaba. |
+| **OCP** | `ParqueaderoService.registrarEntrada` y `registrarSalida` | Los cupos y las tarifas se deciden con `switch` e `if/else` sobre el tipo de vehículo, y el cobro con un `switch` sobre el medio de pago. | Recibir camionetas o aceptar Daviplata obliga a modificar métodos que ya funcionaban. |
+| **LSP** | `Bicicleta.getPlaca` y `ClienteMensualidad.pagar` | Ambos lanzan `UnsupportedOperationException`, así que no cumplen el contrato de `Vehiculo` y `Cliente`. Por eso el servicio recurre a `instanceof Bicicleta` e `instanceof ClienteMensualidad`. | Cualquier tipo nuevo de vehículo o de cliente con comportamiento distinto obliga a agregar más `instanceof`, y el código que usa la clase base puede fallar en ejecución. |
+| **ISP** | `OperacionesParqueadero` y `Taquillero.cerrarCaja`, `generarReporteMensual`, `enviarCorreoPromocional` | La interfaz agrupa operaciones de dos roles. `Taquillero` debe implementar métodos que no le corresponden: uno lanza excepción y dos quedan vacíos. | Agregar una operación solo de administrador obliga a modificar la interfaz y a tocar `Taquillero`, que no la usa. |
+| **DIP** | `ParqueaderoService` (atributos `repositorio` y `notificador`) | El servicio crea con `new` las clases concretas `RepositorioMemoria` y `NotificadorCorreo`, y depende de ellas. | Cambiar a una base de datos o a un correo real, o probar el servicio con dobles, obliga a editar el servicio. |
+
 ## Evolución SOLID
 
 Cada etapa está registrada en un commit independiente; los commits siguientes contienen las anteriores:
