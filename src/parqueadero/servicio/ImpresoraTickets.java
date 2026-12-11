@@ -4,7 +4,7 @@ import parqueadero.modelo.Cliente;
 import parqueadero.modelo.Registro;
 
 /** Presenta en consola los comprobantes de entrada y salida. */
-public class ImpresoraTickets {
+public class ImpresoraTickets implements PresentadorTickets {
     public void entrada(String tipo, String id, Cliente cliente, String hora) {
         encabezado("ENTRADA");
         System.out.println("Vehiculo: " + tipo + " " + id);

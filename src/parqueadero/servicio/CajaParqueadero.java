@@ -3,7 +3,7 @@ package parqueadero.servicio;
 import java.util.Locale;
 
 /** Administra los acumulados de caja y su cierre. */
-public class CajaParqueadero {
+public class CajaParqueadero implements GestionCaja {
     private double efectivo;
     private double tarjeta;
     private double nequi;

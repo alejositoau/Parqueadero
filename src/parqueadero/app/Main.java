@@ -7,14 +7,34 @@ import parqueadero.modelo.Carro;
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Moto;
+import parqueadero.notificacion.NotificadorCorreo;
+import parqueadero.repositorio.RepositorioMemoria;
 import parqueadero.roles.Administrador;
 import parqueadero.roles.Taquillero;
+import parqueadero.servicio.CajaParqueadero;
+import parqueadero.servicio.GeneradorReporte;
+import parqueadero.servicio.ImpresoraTickets;
+import parqueadero.servicio.MedioPago;
+import parqueadero.servicio.PagoEfectivo;
+import parqueadero.servicio.PagoNequi;
+import parqueadero.servicio.PagoTarjeta;
 import parqueadero.servicio.ParqueaderoService;
+import parqueadero.servicio.ReporteParqueadero;
+import parqueadero.servicio.TarifaBicicleta;
+import parqueadero.servicio.TarifaCarro;
+import parqueadero.servicio.TarifaMoto;
+import parqueadero.servicio.TarifaVehiculo;
+
+import java.util.Arrays;
 
 public class Main {
 
     public static void main(String[] args) {
-        ParqueaderoService servicio = new ParqueaderoService();
+        ParqueaderoService servicio = new ParqueaderoService(
+                new RepositorioMemoria(), new NotificadorCorreo(), new CajaParqueadero(),
+                new ReporteParqueadero(), new ImpresoraTickets(),
+                Arrays.<TarifaVehiculo>asList(new TarifaCarro(), new TarifaMoto(), new TarifaBicicleta()),
+                Arrays.<MedioPago>asList(new PagoEfectivo(), new PagoTarjeta(), new PagoNequi()));
         Taquillero taquillero = new Taquillero(servicio);
         Administrador administrador = new Administrador(servicio);
 

@@ -2,31 +2,38 @@ package parqueadero.servicio;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.Registro;
 import parqueadero.modelo.Vehiculo;
-import parqueadero.notificacion.NotificadorCorreo;
-import parqueadero.repositorio.RepositorioMemoria;
+import parqueadero.notificacion.Notificador;
+import parqueadero.repositorio.RepositorioRegistros;
 
 public class ParqueaderoService {
 
-    private RepositorioMemoria repositorio = new RepositorioMemoria();
-    private NotificadorCorreo notificador = new NotificadorCorreo();
+    private final RepositorioRegistros repositorio;
+    private final Notificador notificador;
 
-    private CajaParqueadero caja = new CajaParqueadero();
-    private ReporteParqueadero reporte = new ReporteParqueadero();
-    private ImpresoraTickets impresora = new ImpresoraTickets();
+    private final GestionCaja caja;
+    private final GeneradorReporte reporte;
+    private final PresentadorTickets impresora;
     private final Map<String, TarifaVehiculo> tarifas = new HashMap<>();
     private final Map<String, MedioPago> mediosPago = new HashMap<>();
 
-    public ParqueaderoService() {
-        for (TarifaVehiculo tarifa : Arrays.asList(new TarifaCarro(), new TarifaMoto(), new TarifaBicicleta()))
+    public ParqueaderoService(RepositorioRegistros repositorio, Notificador notificador,
+            GestionCaja caja, GeneradorReporte reporte, PresentadorTickets impresora,
+            Collection<TarifaVehiculo> tarifasConfiguradas, Collection<MedioPago> mediosConfigurados) {
+        this.repositorio = repositorio;
+        this.notificador = notificador;
+        this.caja = caja;
+        this.reporte = reporte;
+        this.impresora = impresora;
+        for (TarifaVehiculo tarifa : tarifasConfiguradas)
             tarifas.put(tarifa.tipo(), tarifa);
-        for (MedioPago medio : Arrays.asList(new PagoEfectivo(), new PagoTarjeta(), new PagoNequi()))
+        for (MedioPago medio : mediosConfigurados)
             mediosPago.put(medio.nombre(), medio);
     }
 

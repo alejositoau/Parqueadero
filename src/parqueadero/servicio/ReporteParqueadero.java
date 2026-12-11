@@ -4,7 +4,7 @@ import java.util.List;
 import parqueadero.modelo.Registro;
 
 /** Construye el resumen de actividad a partir de los registros. */
-public class ReporteParqueadero {
+public class ReporteParqueadero implements GeneradorReporte {
     public void generar(List<Registro> registros) {
         int carros = 0, motos = 0, bicicletas = 0;
         double ingresos = 0;
