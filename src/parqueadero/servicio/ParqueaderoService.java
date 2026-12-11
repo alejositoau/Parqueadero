@@ -2,6 +2,9 @@ package parqueadero.servicio;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 import parqueadero.modelo.Bicicleta;
 import parqueadero.modelo.Cliente;
@@ -19,7 +22,15 @@ public class ParqueaderoService {
     private CajaParqueadero caja = new CajaParqueadero();
     private ReporteParqueadero reporte = new ReporteParqueadero();
     private ImpresoraTickets impresora = new ImpresoraTickets();
-    private int consecutivoNequi = 1000;
+    private final Map<String, TarifaVehiculo> tarifas = new HashMap<>();
+    private final Map<String, MedioPago> mediosPago = new HashMap<>();
+
+    public ParqueaderoService() {
+        for (TarifaVehiculo tarifa : Arrays.asList(new TarifaCarro(), new TarifaMoto(), new TarifaBicicleta()))
+            tarifas.put(tarifa.tipo(), tarifa);
+        for (MedioPago medio : Arrays.asList(new PagoEfectivo(), new PagoTarjeta(), new PagoNequi()))
+            mediosPago.put(medio.nombre(), medio);
+    }
 
     public void registrarEntrada(Vehiculo vehiculo, Cliente cliente, LocalDateTime hora) {
         String identificador;
@@ -29,23 +40,13 @@ public class ParqueaderoService {
             identificador = vehiculo.getPlaca();
         }
 
-        int cupos;
-        switch (vehiculo.getTipo()) {
-            case "CARRO":
-                cupos = 2;
-                break;
-            case "MOTO":
-                cupos = 3;
-                break;
-            case "BICICLETA":
-                cupos = 5;
-                break;
-            default:
-                System.out.println("Tipo de vehiculo no soportado: " + vehiculo.getTipo());
-                return;
+        TarifaVehiculo tarifa = tarifas.get(vehiculo.getTipo());
+        if (tarifa == null) {
+            System.out.println("Tipo de vehiculo no soportado: " + vehiculo.getTipo());
+            return;
         }
 
-        if (repositorio.contarActivosPorTipo(vehiculo.getTipo()) >= cupos) {
+        if (repositorio.contarActivosPorTipo(vehiculo.getTipo()) >= tarifa.cupos()) {
             System.out.println("No hay cupo para " + vehiculo.getTipo() + " (" + identificador + ")");
             System.out.println();
             return;
@@ -76,44 +77,22 @@ public class ParqueaderoService {
             horas = horas + 1;
         }
 
-        double valor;
-        if (registro.tipo.equals("CARRO")) {
-            valor = horas * 4000;
-        } else if (registro.tipo.equals("MOTO")) {
-            valor = horas * 2000;
-        } else if (registro.tipo.equals("BICICLETA")) {
-            valor = horas * 500;
-        } else {
-            valor = 0;
-        }
-
-        if (registro.cliente.isEstudiante()) {
-            valor = valor - (valor * 0.10);
-        }
+        TarifaVehiculo tarifa = tarifas.get(registro.tipo);
+        double valor = tarifa.calcular(horas, registro.cliente);
 
         if (registro.cliente instanceof ClienteMensualidad) {
             valor = 0;
         }
 
-        String referencia = "";
-        switch (medioPago) {
-            case "EFECTIVO":
-                caja.registrarPago(medioPago, valor);
-                break;
-            case "TARJETA":
-                valor = valor + (valor * 0.03);
-                caja.registrarPago(medioPago, valor);
-                break;
-            case "NEQUI":
-                consecutivoNequi++;
-                referencia = "NEQUI-" + consecutivoNequi;
-                caja.registrarPago(medioPago, valor);
-                break;
-            default:
-                System.out.println("Medio de pago no valido: " + medioPago);
-                System.out.println();
-                return;
+        MedioPago estrategiaPago = mediosPago.get(medioPago);
+        if (estrategiaPago == null) {
+            System.out.println("Medio de pago no valido: " + medioPago);
+            System.out.println();
+            return;
         }
+        ResultadoPago pago = estrategiaPago.procesar(valor, caja);
+        valor = pago.valor;
+        String referencia = pago.referencia;
 
         if (!(registro.cliente instanceof ClienteMensualidad)) {
             registro.cliente.pagar(valor);
